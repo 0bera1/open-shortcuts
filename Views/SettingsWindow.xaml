@@ -1,0 +1,601 @@
+<Window x:Class="OpenShortcut.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:OpenShortcut.Controls"
+        Title="Open Shortcut — Ayarlar"
+        Width="1300" Height="820"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        Background="{StaticResource CanvasBrush}"
+        FontFamily="{StaticResource AppFont}"
+        Icon="/OpenShortcut;component/Assets/app.ico"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        Closing="Window_Closing">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="12" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="252"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ================= Sidebar ================= -->
+        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}">
+            <Grid Margin="18,24,18,20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Brand -->
+                <Grid Grid.Row="0" Background="Transparent" Margin="4,0,0,0" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="44" Height="44" CornerRadius="13" BorderBrush="#2C313D" BorderThickness="1" ClipToBounds="True">
+                        <Image Source="/OpenShortcut;component/Assets/app-icon-64.png" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Open Shortcut" FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource SidebarBrightBrush}"/>
+                        <TextBlock Text="Hızlı erişim tekerleği" FontSize="11.5" Foreground="{StaticResource SidebarTextBrush}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Grid.Row="1" Text="AYARLAR" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource SidebarDimBrush}" Margin="14,32,0,10"/>
+
+                <StackPanel Grid.Row="2">
+                    <RadioButton x:Name="NavShortcuts" GroupName="Nav" Style="{StaticResource NavItemStyle}" Content="Kısayollar" Tag="Keyboard" IsChecked="True" Checked="NavShortcuts_Checked"/>
+                    <RadioButton x:Name="NavAppearance" GroupName="Nav" Style="{StaticResource NavItemStyle}" Content="Görünüm" Tag="Eye" Checked="NavAppearance_Checked"/>
+                    <RadioButton x:Name="NavGeneral" GroupName="Nav" Style="{StaticResource NavItemStyle}" Content="Genel" Tag="Settings" Checked="NavGeneral_Checked"/>
+                </StackPanel>
+
+                <!-- Status -->
+                <StackPanel Grid.Row="4">
+                    <Border Background="#1E2129" CornerRadius="14" Padding="14,13">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="7" Height="7" Fill="#3CCB7F" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="Arka planda çalışıyor" FontSize="12" FontWeight="SemiBold" Foreground="#E9EBEF"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <Border Background="#2A2F3A" CornerRadius="6" Padding="7,3">
+                                    <TextBlock Text="Shift" FontSize="10.5" FontWeight="SemiBold" Foreground="#DDE0E6"/>
+                                </Border>
+                                <TextBlock Text="+" FontSize="11" Foreground="{StaticResource SidebarDimBrush}" VerticalAlignment="Center" Margin="6,0"/>
+                                <Border Background="#2A2F3A" CornerRadius="6" Padding="7,3">
+                                    <TextBlock Text="Shift" FontSize="10.5" FontWeight="SemiBold" Foreground="#DDE0E6"/>
+                                </Border>
+                                <TextBlock Text="menüyü açar" FontSize="11" Foreground="{StaticResource SidebarTextBrush}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="Open Shortcut 1.0.0" FontSize="10.5" Foreground="{StaticResource SidebarDimBrush}" Margin="4,12,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ================= Content ================= -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Grid Grid.Row="0" Height="86" Margin="34,0,22,0" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="PageTitle" Text="Kısayollar" Style="{StaticResource PageTitleStyle}"/>
+                    <TextBlock x:Name="PageSubtitle" Text="Tekerlekteki dört yönü istediğiniz işleme atayın." Style="{StaticResource PageSubtitleStyle}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,18,0,0">
+                    <Button Style="{StaticResource TitleBarButtonStyle}" Click="Minimize_Click" ToolTip="Küçült">
+                        <controls:IconView Width="12" Height="12" Icon="Subtract" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                    </Button>
+                    <Button Style="{StaticResource TitleBarButtonStyle}" Tag="Close" Click="Close_Click" ToolTip="Kapat" Margin="4,0,0,0">
+                        <controls:IconView Width="12" Height="12" Icon="Dismiss" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- Body -->
+            <Grid Grid.Row="1" Margin="34,4,30,28">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- ===== Page: Shortcuts ===== -->
+                <ScrollViewer x:Name="ShortcutsPage" Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <StackPanel Margin="0,0,4,0">
+                        <Border Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Tekerlek düzeni" Style="{StaticResource SectionTitleStyle}"/>
+                                        <TextBlock Text="Her yön için tekerlekte açılacak işlemi seçin." Style="{StaticResource SectionSubtitleStyle}"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Style="{StaticResource GhostButtonStyle}" Click="ResetShortcuts_Click" VerticalAlignment="Top" ToolTip="Varsayılan kısayollara dön">
+                                        <StackPanel Orientation="Horizontal">
+                                            <controls:IconView Width="14" Height="14" Icon="ArrowCounterclockwise" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <TextBlock Text="Varsayılanlar" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+
+                                <StackPanel Margin="0,18,0,0">
+                                    <!-- Up -->
+                                    <Border Background="{StaticResource InnerRowBrush}" BorderBrush="{StaticResource InnerRowBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="12,10" Margin="0,0,0,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="42" Height="42" CornerRadius="12" Background="#FFFFFF" BorderBrush="{StaticResource InnerRowBorderBrush}" BorderThickness="1" Margin="0,0,13,0">
+                                                <controls:IconView Width="18" Height="18" Icon="ArrowUp" Fill="{StaticResource TextPrimaryBrush}"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="Yukarı" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                <TextBlock Text="Tekerleğin üstü" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                            <ComboBox Grid.Column="2" x:Name="UpCombo" Width="268" Style="{StaticResource ActionComboBoxStyle}" Tag="Up" SelectionChanged="ActionCombo_SelectionChanged" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                    <!-- Right -->
+                                    <Border Background="{StaticResource InnerRowBrush}" BorderBrush="{StaticResource InnerRowBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="12,10" Margin="0,0,0,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="42" Height="42" CornerRadius="12" Background="#FFFFFF" BorderBrush="{StaticResource InnerRowBorderBrush}" BorderThickness="1" Margin="0,0,13,0">
+                                                <controls:IconView Width="18" Height="18" Icon="ArrowRight" Fill="{StaticResource TextPrimaryBrush}"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="Sağ" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                <TextBlock Text="Tekerleğin sağı" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                            <ComboBox Grid.Column="2" x:Name="RightCombo" Width="268" Style="{StaticResource ActionComboBoxStyle}" Tag="Right" SelectionChanged="ActionCombo_SelectionChanged" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                    <!-- Down -->
+                                    <Border Background="{StaticResource InnerRowBrush}" BorderBrush="{StaticResource InnerRowBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="12,10" Margin="0,0,0,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="42" Height="42" CornerRadius="12" Background="#FFFFFF" BorderBrush="{StaticResource InnerRowBorderBrush}" BorderThickness="1" Margin="0,0,13,0">
+                                                <controls:IconView Width="18" Height="18" Icon="ArrowDown" Fill="{StaticResource TextPrimaryBrush}"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="Aşağı" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                <TextBlock Text="Tekerleğin altı" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                            <ComboBox Grid.Column="2" x:Name="DownCombo" Width="268" Style="{StaticResource ActionComboBoxStyle}" Tag="Down" SelectionChanged="ActionCombo_SelectionChanged" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                    <!-- Left -->
+                                    <Border Background="{StaticResource InnerRowBrush}" BorderBrush="{StaticResource InnerRowBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="12,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="42" Height="42" CornerRadius="12" Background="#FFFFFF" BorderBrush="{StaticResource InnerRowBorderBrush}" BorderThickness="1" Margin="0,0,13,0">
+                                                <controls:IconView Width="18" Height="18" Icon="ArrowLeft" Fill="{StaticResource TextPrimaryBrush}"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="Sol" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                <TextBlock Text="Tekerleğin solu" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                            <ComboBox Grid.Column="2" x:Name="LeftCombo" Width="268" Style="{StaticResource ActionComboBoxStyle}" Tag="Left" SelectionChanged="ActionCombo_SelectionChanged" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Margin="0,14,0,0" Padding="16,14" Background="#FFF8F4" BorderBrush="#F6D9C9" BorderThickness="1" CornerRadius="16">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="34" Height="34" CornerRadius="10" Background="{StaticResource AccentSoftBrush}" Margin="0,0,12,0" VerticalAlignment="Center">
+                                    <controls:IconView Width="17" Height="17" Icon="Pointer" Fill="{StaticResource AccentBrush}"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Kullanım ipucu" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="Tekerlek açıkken fareyi bir yöne götürün ve sol tıkla çalıştırın. Sağ tık, orta tık veya Esc kapatır." Style="{StaticResource FieldHintStyle}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ===== Page: Appearance ===== -->
+                <ScrollViewer x:Name="AppearancePage" Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Visibility="Collapsed">
+                    <StackPanel Margin="0,0,4,0">
+                        <!-- Theme -->
+                        <Border Style="{StaticResource CardStyle}" Padding="22,14">
+                            <StackPanel>
+                                <TextBlock Text="Tema" Style="{StaticResource SectionTitleStyle}"/>
+                                <TextBlock Text="Tekerleğin renk görünümünü seçin." Style="{StaticResource SectionSubtitleStyle}"/>
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <RadioButton x:Name="ThemeLightRadio" Grid.Column="0" GroupName="ThemeGroup" Style="{StaticResource ChoiceCardStyle}" Tag="Light" Checked="Theme_Checked">
+                                        <StackPanel>
+                                            <Border Height="50" CornerRadius="10" ClipToBounds="True">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                        <GradientStop Color="#F9F7F3" Offset="0"/>
+                                                        <GradientStop Color="#E5E0D7" Offset="1"/>
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                                <Grid Width="46" Height="46" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Ellipse Fill="#C9CED6"/>
+                                                    <Ellipse Width="34" Height="34" Fill="#EFF0F2"/>
+                                                    <Ellipse Width="22" Height="22" Fill="White"/>
+                                                    <Ellipse Width="9" Height="9" Fill="{StaticResource AccentBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                                </Grid>
+                                            </Border>
+                                            <Grid Margin="2,8,2,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="Açık" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                    <TextBlock Text="Yumuşak ve aydınlık" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                                </StackPanel>
+                                                <Grid Grid.Column="1" Width="18" Height="18" VerticalAlignment="Center">
+                                                    <Ellipse Stroke="#C9C3B9" StrokeThickness="1.6" Fill="White"/>
+                                                    <Ellipse Width="9" Height="9" Fill="{StaticResource AccentBrush}" Visibility="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=RadioButton}, Converter={StaticResource BoolToVis}}"/>
+                                                </Grid>
+                                            </Grid>
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton x:Name="ThemeDarkRadio" Grid.Column="2" GroupName="ThemeGroup" Style="{StaticResource ChoiceCardStyle}" Tag="Dark" Checked="Theme_Checked">
+                                        <StackPanel>
+                                            <Border Height="50" CornerRadius="10" ClipToBounds="True">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                        <GradientStop Color="#202631" Offset="0"/>
+                                                        <GradientStop Color="#11141B" Offset="1"/>
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                                <Grid Width="46" Height="46" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Ellipse Fill="#3D4554"/>
+                                                    <Ellipse Width="34" Height="34" Fill="#171B23"/>
+                                                    <Ellipse Width="22" Height="22" Fill="#262C38"/>
+                                                    <Ellipse Width="9" Height="9" Fill="#FF8A52" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                                </Grid>
+                                            </Border>
+                                            <Grid Margin="2,8,2,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="Koyu" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                    <TextBlock Text="Koyu arka planlar için" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                                </StackPanel>
+                                                <Grid Grid.Column="1" Width="18" Height="18" VerticalAlignment="Center">
+                                                    <Ellipse Stroke="#C9C3B9" StrokeThickness="1.6" Fill="White"/>
+                                                    <Ellipse Width="9" Height="9" Fill="{StaticResource AccentBrush}" Visibility="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=RadioButton}, Converter={StaticResource BoolToVis}}"/>
+                                                </Grid>
+                                            </Grid>
+                                        </StackPanel>
+                                    </RadioButton>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Position -->
+                        <Border Style="{StaticResource CardStyle}" Margin="0,10,0,0" Padding="22,14">
+                            <StackPanel>
+                                <TextBlock Text="Açılış konumu" Style="{StaticResource SectionTitleStyle}"/>
+                                <TextBlock Text="Tekerleğin ekranda nerede açılacağını belirleyin." Style="{StaticResource SectionSubtitleStyle}"/>
+                                <RadioButton x:Name="PositionCursorRadio" GroupName="PositionGroup" Style="{StaticResource ChoiceCardStyle}" Tag="Cursor" Checked="Position_Checked" Margin="0,10,0,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="34" Height="34" CornerRadius="10" Background="{StaticResource AccentSoftBrush}" Margin="0,0,11,0">
+                                            <controls:IconView Width="17" Height="17" Icon="Cursor" Fill="{StaticResource AccentBrush}"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="İmlecin yanında" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                            <TextBlock Text="Tekerlek, imlecin bulunduğu noktada açılır" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,8,0"/>
+                                        </StackPanel>
+                                        <Grid Grid.Column="2" Width="18" Height="18" VerticalAlignment="Center">
+                                            <Ellipse Stroke="#C9C3B9" StrokeThickness="1.6" Fill="White"/>
+                                            <Ellipse Width="9" Height="9" Fill="{StaticResource AccentBrush}" Visibility="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=RadioButton}, Converter={StaticResource BoolToVis}}"/>
+                                        </Grid>
+                                    </Grid>
+                                </RadioButton>
+                                <RadioButton x:Name="PositionCenterRadio" GroupName="PositionGroup" Style="{StaticResource ChoiceCardStyle}" Tag="ScreenCenter" Checked="Position_Checked" Margin="0,6,0,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="34" Height="34" CornerRadius="10" Background="{StaticResource AccentSoftBrush}" Margin="0,0,11,0">
+                                            <controls:IconView Width="17" Height="17" Icon="Desktop" Fill="{StaticResource AccentBrush}"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="Ekranın ortasında" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                            <TextBlock Text="Tekerlek her zaman monitörün ortasında açılır" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,8,0"/>
+                                        </StackPanel>
+                                        <Grid Grid.Column="2" Width="18" Height="18" VerticalAlignment="Center">
+                                            <Ellipse Stroke="#C9C3B9" StrokeThickness="1.6" Fill="White"/>
+                                            <Ellipse Width="9" Height="9" Fill="{StaticResource AccentBrush}" Visibility="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=RadioButton}, Converter={StaticResource BoolToVis}}"/>
+                                        </Grid>
+                                    </Grid>
+                                </RadioButton>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Size and opacity -->
+                        <Border Style="{StaticResource CardStyle}" Margin="0,10,0,0" Padding="22,14">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Boyut" Style="{StaticResource FieldLabelStyle}"/>
+                                        <TextBlock Text="Tekerleğin ekrandaki büyüklüğü" Style="{StaticResource FieldHintStyle}" Margin="0,1,0,0"/>
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Style="{StaticResource ValueBadgeStyle}">
+                                        <TextBlock x:Name="SizeValueText" Text="%100" Style="{StaticResource ValueBadgeTextStyle}"/>
+                                    </Border>
+                                </Grid>
+                                <Slider x:Name="SizeSlider" Margin="0,6,0,0" Style="{StaticResource AppSliderStyle}" Minimum="0.5" Maximum="1.25" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="SizeSlider_ValueChanged"/>
+
+                                <Grid Margin="0,6,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Opaklık" Style="{StaticResource FieldLabelStyle}"/>
+                                        <TextBlock Text="Tekerleğin genel saydamlığı" Style="{StaticResource FieldHintStyle}" Margin="0,1,0,0"/>
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Style="{StaticResource ValueBadgeStyle}">
+                                        <TextBlock x:Name="OpacityValueText" Text="%96" Style="{StaticResource ValueBadgeTextStyle}"/>
+                                    </Border>
+                                </Grid>
+                                <Slider x:Name="OpacitySlider" Margin="0,6,0,0" Style="{StaticResource AppSliderStyle}" Minimum="0.65" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="OpacitySlider_ValueChanged"/>
+
+                                <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,10,0,8"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="İpuçlarını göster" Style="{StaticResource FieldLabelStyle}"/>
+                                        <TextBlock Text="Üstte Shift + Shift, altta fare kullanım ipucunu gösterir" Style="{StaticResource FieldHintStyle}" Margin="0,1,0,0"/>
+                                    </StackPanel>
+                                    <ToggleButton x:Name="HintsToggle" Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" VerticalAlignment="Center" Checked="HintsToggle_Changed" Unchecked="HintsToggle_Changed"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ===== Page: General ===== -->
+                <ScrollViewer x:Name="GeneralPage" Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Visibility="Collapsed">
+                    <StackPanel Margin="0,0,4,0">
+                        <!-- Startup and trigger -->
+                        <Border Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="40" Height="40" CornerRadius="11" Background="{StaticResource AccentSoftBrush}" Margin="0,0,13,0">
+                                        <controls:IconView Width="19" Height="19" Icon="Rocket" Fill="{StaticResource AccentBrush}"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0">
+                                        <TextBlock Text="Windows ile birlikte başlat" Style="{StaticResource FieldLabelStyle}"/>
+                                        <TextBlock Text="Oturum açtığınızda Open Shortcut arka planda sessizce çalışmaya başlar." Style="{StaticResource FieldHintStyle}"/>
+                                    </StackPanel>
+                                    <ToggleButton x:Name="StartupToggle" Grid.Column="2" Style="{StaticResource ToggleSwitchStyle}" VerticalAlignment="Center" Checked="StartupToggle_Changed" Unchecked="StartupToggle_Changed"/>
+                                </Grid>
+
+                                <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,15,0,15"/>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="40" Height="40" CornerRadius="11" Background="#F3F0EA" Margin="0,0,13,0">
+                                        <controls:IconView Width="19" Height="19" Icon="Keyboard" Fill="{StaticResource TextPrimaryBrush}"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0">
+                                        <TextBlock Text="Hızlı açma" Style="{StaticResource FieldLabelStyle}"/>
+                                        <TextBlock Text="Shift tuşuna art arda iki kez basın. Tekerlek her uygulamanın üzerinde açılır." Style="{StaticResource FieldHintStyle}"/>
+                                    </StackPanel>
+                                    <Border Grid.Column="2" Background="#F4F1EB" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="9" Padding="10,6" VerticalAlignment="Center">
+                                        <TextBlock Text="Shift + Shift" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    </Border>
+                                </Grid>
+
+                                <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,15,0,15"/>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Çift dokunma aralığı" Style="{StaticResource FieldLabelStyle}"/>
+                                        <TextBlock Text="İki Shift dokunuşu arasında kabul edilen en uzun süre" Style="{StaticResource FieldHintStyle}" Margin="0,1,0,0"/>
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Style="{StaticResource ValueBadgeStyle}">
+                                        <TextBlock x:Name="DoubleShiftValueText" Text="420 ms" Style="{StaticResource ValueBadgeTextStyle}"/>
+                                    </Border>
+                                </Grid>
+                                <Slider x:Name="DoubleShiftSlider" Margin="0,8,0,0" Style="{StaticResource AppSliderStyle}" Minimum="250" Maximum="700" TickFrequency="25" IsSnapToTickEnabled="True" ValueChanged="DoubleShiftSlider_ValueChanged"/>
+                                <Grid Margin="2,0,2,0">
+                                    <TextBlock Text="250 ms · daha hızlı" FontSize="10.5" Foreground="{StaticResource TextTertiaryBrush}"/>
+                                    <TextBlock Text="700 ms · daha rahat" FontSize="10.5" Foreground="{StaticResource TextTertiaryBrush}" HorizontalAlignment="Right"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Fullscreen notice -->
+                        <Border Margin="0,12,0,0" Padding="16,14" Background="#FFF8F4" BorderBrush="#F6D9C9" BorderThickness="1" CornerRadius="16">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="34" Height="34" CornerRadius="10" Background="{StaticResource AccentSoftBrush}" Margin="0,0,12,0" VerticalAlignment="Center">
+                                    <controls:IconView Width="17" Height="17" Icon="Shield" Fill="{StaticResource AccentBrush}"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Tam ekran koruması açık" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="Oyunlarda, videolarda ve tam ekran uygulamalarda tekerlek açılmaz. Normal pencerelerde Shift + Shift her yerde çalışır." Style="{StaticResource FieldHintStyle}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- App -->
+                        <Border Style="{StaticResource CardStyle}" Margin="0,12,0,0" Padding="22,16">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,14,0">
+                                        <TextBlock Text="Ayar dosyası" Style="{StaticResource FieldLabelStyle}"/>
+                                        <TextBlock x:Name="SettingsPathText" Text="%APPDATA%\OpenShortcut\settings.json" Style="{StaticResource FieldHintStyle}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Style="{StaticResource GhostButtonStyle}" Click="OpenSettingsFolder_Click" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal">
+                                            <controls:IconView Width="14" Height="14" Icon="FolderOpen" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <TextBlock Text="Klasörü aç" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+
+                                <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,14,0,14"/>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,14,0">
+                                        <TextBlock Text="Tüm ayarları sıfırla" Style="{StaticResource FieldLabelStyle}"/>
+                                        <TextBlock Text="Kısayollar, görünüm ve genel tercihler varsayılan değerlere döner." Style="{StaticResource FieldHintStyle}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Style="{StaticResource GhostButtonStyle}" Foreground="{StaticResource DangerBrush}" Click="ResetAll_Click" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal">
+                                            <controls:IconView Width="14" Height="14" Icon="ArrowCounterclockwise" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <TextBlock Text="Sıfırla" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ===== Live preview ===== -->
+                <Border x:Name="PreviewPanel" Grid.Column="1" Width="480" Margin="22,0,0,0" Style="{StaticResource CardStyle}" Padding="0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid Margin="22,20,22,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Canlı önizleme" Style="{StaticResource SectionTitleStyle}"/>
+                                <TextBlock Text="Fareyle yön seçerek deneyin." Style="{StaticResource SectionSubtitleStyle}"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Background="{StaticResource SuccessSoftBrush}" CornerRadius="8" Padding="8,4" VerticalAlignment="Top">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="6" Height="6" Fill="{StaticResource SuccessBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock Text="Canlı" FontSize="11" FontWeight="SemiBold" Foreground="#237A50"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Border Grid.Row="1" x:Name="PreviewSurface" CornerRadius="16" Margin="16,14,16,14" ClipToBounds="True"
+                                Background="{StaticResource PreviewLightBrush}" MouseMove="Preview_MouseMove" MouseLeave="Preview_MouseLeave" Cursor="Hand">
+                            <Grid>
+                                <Ellipse Width="390" Height="390" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                                    <Ellipse.Fill>
+                                        <RadialGradientBrush>
+                                            <GradientStop Color="#34FFFFFF" Offset="0"/>
+                                            <GradientStop Color="#00FFFFFF" Offset="1"/>
+                                        </RadialGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                                <controls:RadialMenuView x:Name="PreviewWheel" Width="440" Height="440" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                            </Grid>
+                        </Border>
+
+                        <Border Grid.Row="2" Margin="22,0,22,18" Background="#F7F4EF" CornerRadius="10" Padding="11,8">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <controls:IconView Width="13" Height="13" Icon="Info" Fill="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                <TextBlock Text="Önizleme etkileşimlidir, tıklamak işlem başlatmaz." FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Toast -->
+                <Border x:Name="Toast" Grid.ColumnSpan="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="#1B1E25" CornerRadius="12" Padding="14,10" Margin="0,0,4,2" Opacity="0" IsHitTestVisible="False">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:IconView x:Name="ToastIcon" Width="16" Height="16" Icon="CheckmarkCircle" Fill="#7FE3B0" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock x:Name="ToastText" Text="Değişiklikler kaydedildi" FontSize="12.5" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

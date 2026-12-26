@@ -1,0 +1,19 @@
+# Build output
+bin/
+obj/
+
+# Icon generator build output
+tools/**/bin/
+tools/**/obj/
+
+# Published output
+dist/
+
+# IDE
+.vs/
+*.user
+*.suo
+*.DotSettings.user
+
+# Local artifacts
+*.log
