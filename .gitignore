@@ -8,6 +8,7 @@ tools/**/obj/
 
 # Published output
 dist/
+release/
 
 # IDE
 .vs/

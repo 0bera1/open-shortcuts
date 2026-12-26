@@ -2,6 +2,16 @@
 
 Windows için **Shift + Shift** ile açılan radyal kısayol tekerleği. Tekerlek açıkken fareyle bir yöne gidip sol tıklayın; seçili işlem anında başlar. Uygulama sistem tepsisinde sessizce çalışır ve Windows ile birlikte otomatik başlar.
 
+## İndirme
+
+Hazır sürümü [Releases](https://github.com/0bera1/open-shortcuts/releases/latest) sayfasından indirebilirsiniz:
+
+1. `OpenShortcut-v1.0.0-win-x64.exe` dosyasını indirin.
+2. Çalıştırın; ilk açılışta ayarlar penceresi gelir ve uygulama sistem tepsisine yerleşir. Kurulum gerekmez (.NET 8 Desktop Runtime dahil paketlenmiştir, 64 bit Windows 10/11).
+3. Masaüstünde kısayol isterseniz exe'ye sağ tık → **Kısayol oluştur** deyin. Windows ile birlikte başlatma varsayılan olarak açıktır (Ayarlar → Genel).
+
+> Exe dijital olarak imzalı olmadığı için Windows SmartScreen ilk çalıştırmada "Windows bilgisayarınızı korudu" uyarısı gösterebilir; **Daha fazla bilgi** → **Yine de çalıştır** ile devam edebilirsiniz.
+
 ## Özellikler
 
 - **Shift + Shift tetikleyicisi:** Shift tuşuna art arda iki kez basmak tekerleği açar. Eşik ayarlardan 250–700 ms arasında değiştirilebilir.
@@ -25,7 +35,7 @@ Tekerlekte kullanılabilecek 16 işlem vardır: Varsayılan Tarayıcı, Terminal
 
 ## Kullanım
 
-1. Masaüstündeki **Open Shortcut** kısayoluna çift tıklayın; yalnızca ayarlar penceresi açılır.
+1. Uygulamayı açın (masaüstü kısayolu veya exe); yalnızca ayarlar penceresi açılır.
 2. Herhangi bir uygulamadayken **Shift + Shift** yapın; tekerlek imlecin yanında (veya seçilen konumda) açılır.
 3. Fareyle yukarı, sağa, aşağı veya sola gidin; merkezde seçili işlemin adı görünür.
 4. **Sol tık:** seçili işlemi açar. **Sağ tık**, **orta tık**, **Esc** veya tekerleğin dışına tıklamak: kapatır.
@@ -39,7 +49,8 @@ Tekerlekte kullanılabilecek 16 işlem vardır: Varsayılan Tarayıcı, Terminal
 
 ## Çalıştırma ve dosya konumları
 
-- Yayınlanmış uygulama: `dist\OpenShortcut.exe` (tek dosya, .NET 8 Desktop Runtime gerektirir).
+- İndirilen sürüm (Releases): `OpenShortcut-v1.0.0-win-x64.exe` — tek dosya, self-contained; .NET kurulumu gerektirmez.
+- Yerel çıktılar: `dist\OpenShortcut.exe` (framework-dependent, .NET 8 Desktop Runtime gerektirir), `release\OpenShortcut.exe` (self-contained, sıkıştırılmış tek dosya).
 - Windows ile başlatma: `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` altında `OpenShortcut` değeri `"<exe yolu>" --background` olarak yazılır. Uygulama her açılışta bu değeri kendi konumuyla eşitler; ayarlardan kapatıldığında değer silinir.
 - Ayarlar: `%APPDATA%\OpenShortcut\settings.json`
 - Hata günlüğü (varsa): `%APPDATA%\OpenShortcut\errors.log`
@@ -55,9 +66,14 @@ dotnet build OpenShortcut.csproj -c Release
 # Geliştirme sırasında çalıştırma
 dotnet run --project OpenShortcut.csproj
 
-# Tek dosyalık yayın (framework-dependent)
+# Tek dosyalık yayın (framework-dependent, küçük)
 dotnet publish OpenShortcut.csproj -c Release -r win-x64 --self-contained false `
   -p:PublishSingleFile=true -p:DebugType=none -p:DebugSymbols=false -o dist
+
+# Tek dosyalık yayın (self-contained, Release varlığı; .NET gerektirmez)
+dotnet publish OpenShortcut.csproj -c Release -r win-x64 --self-contained true `
+  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+  -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false -o release
 ```
 
 ### Proje yapısı
@@ -71,7 +87,8 @@ Services\      KeyboardHookService, FullscreenDetector, ActionLauncher,
 Themes\        Styles.xaml (renkler, tipler, özel denetim stilleri)
 Views\         SettingsWindow, OverlayWindow
 tools\IconGen\ Uygulama simgesini programla üreten ayrı araç
-dist\          Yayınlanmış OpenShortcut.exe
+dist\          Framework-dependent yayın çıktısı (git dışı)
+release\       Self-contained yayın çıktısı (git dışı)
 ```
 
 ### Teknoloji
@@ -80,3 +97,9 @@ dist\          Yayınlanmış OpenShortcut.exe
 - Sistem tepsisi için Windows Forms `NotifyIcon`
 - Global Shift + Shift algılama için düşük seviyeli klavye kancası (`WH_KEYBOARD_LL`)
 - Simge yolları: [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) (MIT)
+
+## Lisans
+
+Bu proje [MIT Lisansı](LICENSE) ile lisanslanmıştır. © 2026 0bera1
+
+Üçüncü taraf bileşenlerin lisansları için [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) dosyasına bakın.
